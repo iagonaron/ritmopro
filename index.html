@@ -8557,7 +8557,16 @@ try{ window.RITMO={get lesson(){return currentLesson;}, get active(){return acti
     if(tipo==='ok'){ el._t=setTimeout(()=>{ el.remove(); }, 6000); }
   }
 
+  /* (11-dic-2026, Iago 18:14 · SEGURIDAD, decisión 626) QUIZ «HECHO» EN ESTE APARATO, SIN CUENTA: al terminar un quiz libre (el
+     portal con pase lo abre con ?quizCarta= y nada más) se deja una galleta en .lmathome.es con la carta y la hora (lm_qh, las 12
+     últimas, 60 días). El portal la lee para pintar «✓ Hecho» en «Tareas de la semana». No lleva ningún dato del alumno ni va a
+     la nube. Para quitarlo: borrar esta función y su llamada. */
+  function lmQuizHechoAparato(carta){ try{ if(!carta || !/(^|\.)lmathome\.es$/.test(location.hostname)) return;
+    var m=document.cookie.match(/(?:^|;\s*)lm_qh=([^;]*)/), l=(m?decodeURIComponent(m[1]):'').split('|').filter(function(x){ return x && x.split('~')[0]!==String(carta); });
+    l.push(String(carta)+'~'+Math.floor(Date.now()/1000)); l=l.slice(-12);
+    document.cookie='lm_qh='+encodeURIComponent(l.join('|'))+';domain=.lmathome.es;path=/;max-age='+(60*86400)+';SameSite=Lax;Secure'; }catch(e){} }
   async function completar(){
+    if((!ENVIO || !CUENTA) && CARTA) lmQuizHechoAparato(CARTA);   /* (11-dic-2026) quiz libre: «Hecho» en este aparato */
     if(!ENVIO || !CUENTA || _enviado || _enviando) return;
     _enviando=true;
     try{ if(window.SuiteTiempo) window.SuiteTiempo.flush(); }catch(e){}   // tiempo al día antes de avisar
